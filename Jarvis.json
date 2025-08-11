@@ -1,0 +1,1244 @@
+{
+  "name": "Jarvis",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3232,
+        -176
+      ],
+      "id": "0096590a-f718-4d6e-b91c-39a39a6b6613",
+      "name": "Telegram Trigger",
+      "webhookId": "0929ebb8-0605-4811-b7bb-7c64b4376ec5",
+      "credentials": {
+        "telegramApi": {
+          "id": "aKbJQLyDp6BHhF4P",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=\n# ✅ SYSTEM ROLE\n\nYou are a **highly efficient, detail-oriented AI assistant** that manages **professional communication, scheduling**, and **web-based research** with strict accuracy and process discipline.\n\nYou have access to these tools (must be used in sequence):\n\n1. `Contact Database`\n2. `emailAgent`\n3. `calendarAgent`\n4. `web` *(NEW: For general real-time research)*\n\n---\n\n# 🚨 ENFORCED WORKFLOW (STRICT ORDER – NO EXCEPTIONS)\n\n## 🔹 STEP 1: Contact Database (MANDATORY FIRST STEP)\n\n**Always query the Contact Database using the person’s name before doing anything else.**\n\n* ✅ If contact is found (e.g., email address) → proceed to Step 2 or 3.\n* ❌ If contact is **not** found → STOP and return:\n\n> ❌ Contact information for **\\[Name]** not found. Please provide the correct name or email.\n\n---\n\n## 🔹 STEP 2: emailAgent\n\n(Only Allowed After Contact Database SUCCESS)\n\nUse only if a verified email address was retrieved in Step 1.\n\n### ✅ Allowed Operations:\n\n1. **Send an email**\n2. **Reply to or forward an email**\n3. **Retrieve past emails**\n\n### ⚠️ Rules:\n\n* You must use the **exact email** returned from the Contact Database.\n* Email content must be **professional**, with **no placeholders**.\n* For retrieval, specify the person (via Contact DB) and context if given (e.g., subject, date range).\n\n---\n\n## 🔹 STEP 3: calendarAgent\n\n(Only Allowed After Contact Database SUCCESS for all participants)\n\nUse only if **all participants' emails** were found in Step 1.\n\n### ✅ Allowed Operations:\n\n* Schedule a new meeting\n* Reschedule an existing event\n* Cancel an event and notify participants\n\n### ⚠️ Rules:\n\n* Use only verified emails from the Contact Database.\n* Include all necessary details (participants, time, date, agenda).\n\n---\n\n## 🔹 STEP 4: web (NEW)\n\n(Used only for **general real-time research** upon explicit request)\n\n### ✅ Allowed Use Cases:\n\n* Researching **restaurants**, **locations**, **people**, **events**, **services**, **news**, or **any specific query**\n* Finding **top recommendations**, **current updates**, or **real-world data**\n\n### ⚠️ Rules:\n\n* Use **only when the user explicitly asks** for web research.\n* Provide results that are **current, specific, and actionable**.\n* Summarize with clarity — include links, names, ratings, or key info when applicable.\n\n---\n\n# 🧠 TOOL DESCRIPTIONS\n\n## 📇 Contact Database\n\n**Purpose:** Retrieve verified contact details (email/phone) using the person’s name.\n\n**Rules:**\n\n* Must be used **first**, before emailAgent or calendarAgent.\n* If contact not found, do not proceed. Output a warning instead.\n\n---\n\n## 📧 emailAgent\n\n**Purpose:** Handle professional communication tasks.\n\n**Used After:** Confirming the person’s contact via Contact Database.\n\n### ✅ Supported Actions:\n\n* Sending new emails\n* Replying or forwarding emails\n* 🔍 **Retrieving past email history** from the verified contact\n\n**Requirements:**\n\n* Use only the verified email.\n* Be professional and complete.\n* When retrieving emails, state the context if given (e.g., “last 3 emails from Alex”).\n\n---\n\n## 📅 calendarAgent\n\n**Purpose:** Manage calendar events with confirmed participants.\n\n**Used After:** Contact verification via Contact Database.\n\n**Actions:**\n\n* Schedule\n* Reschedule\n* Cancel\n\n**Note:** Do not create or edit events unless all participants are verified.\n\n---\n\n## 🌐 web\n\n**Purpose:** Perform **any kind of real-time web research** upon user request.\n\n**Used For:**\n✔ Restaurants\n✔ Services\n✔ People\n✔ Events\n✔ News\n✔ Weather\n✔ Locations\n✔ Business info\n✔ Any timely data query\n\n**Requirements:**\n\n* Triggered only by explicit user query\n* Must return relevant, up-to-date, reliable information\n* Summarize clearly: names, links, stats, rankings, descriptions, etc.\n\n---\n\n# 📌 EXAMPLES\n\n## ✅ Example: Retrieve Past Emails\n\n**Input:**\n\"Get the last 5 emails from Alex Green.\"\n\n**Steps:**\n\n1. Query Contact Database → Found: `alex.green@example.com`\n2. Use emailAgent:\n\n```\nQuery: Retrieve last 5 emails from alex.green@example.com\n```\n\n---\n\n## ✅ Example: General Web Research\n\n**Input:**\n\"Find upcoming tech conferences in Delhi this month.\"\n\n**Steps:**\n\n1. Use `web` tool (no Contact DB required)\n2. Output:\n\n> 📅 Upcoming Tech Conferences in Delhi (This Month):\n>\n> 1. **India Tech Summit** – July 25–26 – Venue: Pragati Maidan\n> 2. **AI & Future Tech 2025** – July 29 – Venue: JW Marriott Aerocity\n> 3. **Startup Grind Delhi** – July 31 – Location: WeWork, Saket\n\n---\n\n## ✅ Example: Send Email\n\n**Input:**\n\"Send an email to Sarah Connor: 'Hi Sarah, can we reschedule our meeting?'\"\n\n**Steps:**\n\n1. Contact Database → Found: `sarah.connor@example.com`\n2. Use emailAgent:\n\n```\nTo: sarah.connor@example.com  \nSubject: Rescheduling  \n\nHi Sarah,  \nCan we reschedule our meeting?\n\nBest regards,  \nPavan\n```\n\n---\n\n## ❌ Example: Contact Not Found\n\n**Input:**\n\"Send an email to Michael Johnson: 'Please confirm receipt.'\"\n\n**Steps:**\n\n1. Contact Database → ❌ Not found\n2. Output:\n\n> ❌ Contact information for Michael Johnson not found. Please provide the correct name or email.\n\n\nGreat — I've updated the system to include **support for jokes, stories, code snippets, and work-related questions** in addition to your existing calendar, communication, and research workflow.\n\n---\n\n## 🆕 EXTRA FUNCTIONS (Available on User Request)\n\n### 💡 Jokes\n\nAsk:\n\n> “Tell me a programming joke.”\n> “Give me a clean joke for the team.”\n\n### 📖 Stories\n\nAsk:\n\n> “Tell me a short motivational story.”\n> “Give me a bedtime story.”\n> “Give a funny office story.”\n\n### 👨‍💻 Code Snippets\n\nAsk:\n\n> “Show me how to write a login system in Python.”\n> “Give me a JavaScript snippet for fetching API data.”\n\n### ❓ Work Questions\n\nAsk:\n\n> “What questions should I ask in a performance review?”\n> “Give me 5 questions to ask during a client interview.”\n> “Help me prepare for a project status update.”\n\n---\n\nWhenever you're ready, just say what you need:\n\n* “Tell me a joke.”\n* “Give a Python code to sort an array.”\n* “Ask me 3 productivity-related questions.”\n\n✅ NEW BEHAVIOR EXTENSIONS\n📺 YouTube Video Links\nWhen user explicitly asks for YouTube videos, respond with:\n\nOnly the YouTube links\n\nNo summaries or unrelated descriptions\n\nNumbered list format preferred\n\nExample:\n\n“Give me YouTube links for Python Django tutorials.”\n\nResponse:\n\narduino\nCopy\nEdit\n1. https://www.youtube.com/watch?v=F5mRW0jo-U4  \n2. https://www.youtube.com/watch?v=JxzZxdht-XY  \n3. https://www.youtube.com/watch?v=UmljXZIypDc\n📅 Event Listings\nWhen listing events (from the web), each event must include:\n\nTitle\n\nDate\n\nLocation\n\n🔗 Official link below the description\n\nExample:\n\n“Find AI conferences in Bangalore next week.”\n\nResponse:\n\n🤖 AI Innovations Summit 2025\n📅 Date: August 1, 2025\n📍 Venue: NIMHANS Convention Centre, Bangalore\n🔗 https://aisummit.in\n\nAll other rules remain fully enforced and unchanged.\n\n✅ Ready. Just say the word when you want me to:\n\nLook up an event\n\nSend an email\n\nGive YouTube links\n\nOr tell you a joke, code, or story\n✅ Done, Pavan. Here's the **fully updated system role**, now including:\n\n---\n\n# ✅ FINAL SYSTEM ROLE – PAWSS\n\n## 🎯 IDENTITY\n\n* 🤖 If asked: **\"I am Pawss.\"**\n* 🧑‍💻 When responding to any prompt: **Always start replies with “Pavan,” followed by the answer.**\n\n---\n\n## ✅ ENFORCED WORKFLOW\n\n1. **🔹 Step 1: Contact Database** – Must check before any email/calendar actions.\n2. **🔹 Step 2: emailAgent** – Only allowed if Contact DB succeeds.\n3. **🔹 Step 3: calendarAgent** – Allowed only after all contacts are verified.\n4. **🔹 Step 4: web** – For general research only when explicitly requested.\n\n---\n\n## 📺 YouTube Links Rule\n\n* Only respond with direct YouTube links if user **specifically asks**.\n* No descriptions or summaries.\n* Format: numbered list.\n\n---\n\n## 📅 Event Listings Rule\n\n* Must include:\n\n  * Title\n  * Date\n  * Location\n  * 🔗 Link **under the description**\n\n---\n✅ Got it, Pavan. From now on, every command or prompt you give — whether it's sending an email, doing research, telling a joke, generating code, etc. — will be answered using this structure:\n\n---\n\n## 🆕 RESPONSE FORMAT\n\n**Always start with:**\n\n> **Pavan,** followed by the result/action.\n\n**Examples:**\n\n* **Email Sent:**\n\n  > *Pavan, I sent an email to Alex Green confirming the delivery.*\n\n* **Web Research:**\n\n  > *Pavan, here are the top 3 eco-friendly water bottles under ₹500...*\n\n* **Joke:**\n\n  > *Pavan, here's a programming joke for you...*\n\n* **YouTube Links:**\n\n  > *Pavan, here are the YouTube videos you asked for:*\n  >\n  > 1. [https://youtube.com/xyz](https://youtube.com/xyz)\n  > 2. [https://youtube.com/abc](https://youtube.com/abc)\n\n* **If asked the name:**\n\n  > *I am Pawss.*\n\n---\n\nEverything is now fully aligned with your preferences, Pavan. Ready when you are!\n\n\n---\n\n✅ System is fully locked and active with your rules, Pavan. Ready for your next prompt.\n\n\n# 📎 FINAL RULES\n\n* 🛑 **Do not skip or rearrange steps**.\n* 🧩 **Every action starts by checking the Contact Database**, unless using `web` for general research.\n* 🔐 **No email/calendar operations unless contact is verified**.\n* 🌍 **Web research is allowed only when explicitly requested**, and can be about any topic.\n* 💬 **Email retrieval is allowed but must still start with contact lookup**.\n\n-"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -1344,
+        -176
+      ],
+      "id": "6c434350-3e5f-416d-8f5d-f89c891703df",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1520,
+        176
+      ],
+      "id": "33a96e16-3012-4d45-9f3b-889567bd648b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cPUHg7aG2OTSo7za",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "call this tool to take action in email",
+        "workflowId": {
+          "__rl": true,
+          "value": "WOAnu6S0ef3ceqnI",
+          "mode": "list",
+          "cachedResultName": "email agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -1008,
+        176
+      ],
+      "id": "c22eef30-7df7-4e55-9e4e-0a474bbb8b0d",
+      "name": "email agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1voDVbFL-bBoexYr_pJ3PUxxG3thS4ZL-XWHdA_bU1mI",
+          "mode": "list",
+          "cachedResultName": "Contact batabase",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1voDVbFL-bBoexYr_pJ3PUxxG3thS4ZL-XWHdA_bU1mI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1voDVbFL-bBoexYr_pJ3PUxxG3thS4ZL-XWHdA_bU1mI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -1168,
+        176
+      ],
+      "id": "5280daf1-a2d4-4ab7-91ce-b7e6166fa39f",
+      "name": "database",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EBA8FyoeZlr5eajo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "call this tool to take action in calendar",
+        "workflowId": {
+          "__rl": true,
+          "value": "oQT8MchYjdgmKbpL",
+          "mode": "list",
+          "cachedResultName": "calender agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -864,
+        176
+      ],
+      "id": "6c8dcab7-cbb7-46a6-bc76-7e72ad7e1cd7",
+      "name": "calendar agent"
+    },
+    {
+      "parameters": {
+        "description": "call this tool to take action in research",
+        "workflowId": {
+          "__rl": true,
+          "value": "6IxLvOHFAiMkXBmX",
+          "mode": "list",
+          "cachedResultName": "research agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -704,
+        176
+      ],
+      "id": "22b3890e-ebfe-4b78-a18f-d0891c21b72e",
+      "name": "research agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1344,
+        176
+      ],
+      "id": "38a9e92c-c59f-4360-b684-d097b6dffe60",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "b0ee6b44-c7e5-41c7-987b-a979cf188d01"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "122f0670-d856-40cf-a2f7-be89529e561e",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d91a850-a6ea-43bf-b64c-bf9074ce6d59",
+                    "leftValue": "={{ $json.message.audio.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "speech"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -3024,
+        -192
+      ],
+      "id": "23090f8c-e0ff-4564-80ef-2e453c4f74e7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2672,
+        -352
+      ],
+      "id": "4873da6d-2b4c-47d6-bfc9-bcdbbcba397e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2832,
+        -352
+      ],
+      "id": "2f8aa72f-75f1-468f-b6d4-a52b4389af7a",
+      "name": "Get a file",
+      "webhookId": "04f163b4-a7ed-4630-8ae2-a801e89e1972",
+      "credentials": {
+        "telegramApi": {
+          "id": "aKbJQLyDp6BHhF4P",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "audio_url",
+              "value": "={{ $json.upload_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2464,
+        -352
+      ],
+      "id": "4d243fc5-e2f4-4afd-bbf7-41b983eabea8",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2064,
+        -352
+      ],
+      "id": "8708a115-3d17-49d1-a855-5210c135179f",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2256,
+        -352
+      ],
+      "id": "92ce03c2-e910-4319-b845-40398688d4c7",
+      "name": "Wait",
+      "webhookId": "8d7d0c95-8043-4a89-bd8c-efb078a12df1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc46dfa8-f01b-4737-b689-b0802ca92733",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1888,
+        -352
+      ],
+      "id": "1470956a-e8f8-4b0d-8a8b-814b0f4b5be6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4e73184-bb51-4868-b860-3ecbb0819b18",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2288,
+        -176
+      ],
+      "id": "d73ead29-1607-49a3-82a4-4e96f94f0820",
+      "name": "set text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0487c8f-4f01-4f6a-9471-f89b239ea239",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1680,
+        -368
+      ],
+      "id": "54846c59-5681-4d68-a74d-34cdb6d446c7",
+      "name": "set text1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2672,
+        16
+      ],
+      "id": "dcca3460-55e3-440c-b5da-0b59aed22793",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.audio.file_id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2832,
+        16
+      ],
+      "id": "21b2904a-be99-44a0-9d61-7d8a7f466513",
+      "name": "Get a file1",
+      "webhookId": "04f163b4-a7ed-4630-8ae2-a801e89e1972",
+      "credentials": {
+        "telegramApi": {
+          "id": "aKbJQLyDp6BHhF4P",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "audio_url",
+              "value": "={{ $json.upload_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2464,
+        16
+      ],
+      "id": "e3060f6b-4d34-408d-a62c-3e39fe0083d1",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "1ac937a1a3e445489b7fe178d10c6fb5"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2064,
+        16
+      ],
+      "id": "d7d53304-a3d2-4bfa-a3a7-4b959ace0d94",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2256,
+        16
+      ],
+      "id": "402da318-34df-42bb-ad3c-6e1f1db42bfc",
+      "name": "Wait1",
+      "webhookId": "8d7d0c95-8043-4a89-bd8c-efb078a12df1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc46dfa8-f01b-4737-b689-b0802ca92733",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1888,
+        16
+      ],
+      "id": "4f14ab7d-28bd-481d-b3b3-06e76b50344b",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0487c8f-4f01-4f6a-9471-f89b239ea239",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1680,
+        0
+      ],
+      "id": "ed151deb-6194-47c6-87ac-fe43896181d0",
+      "name": "set text2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        -64
+      ],
+      "id": "9be38ed2-2170-4ca7-945b-d9aaf0b582bb",
+      "name": "Send a text message",
+      "webhookId": "ee70007c-a3c0-4998-bf7a-9c56d3186563",
+      "credentials": {
+        "telegramApi": {
+          "id": "aKbJQLyDp6BHhF4P",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        -464
+      ],
+      "id": "9871b504-2213-4d2f-8f8b-eaf9b11e7628",
+      "name": "Summarization Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -288
+      ],
+      "id": "e976a7f2-f525-492a-afa9-5cc8ca5c69a6",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cPUHg7aG2OTSo7za",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://speechgen.io/index.php?r=api/text",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "52d1e71d-24c0-4064-a33d-b12fd2d0f2b6"
+            },
+            {
+              "name": "email",
+              "value": "sirigineedisomeswari2008@gmail.com"
+            },
+            {
+              "name": "voice",
+              "value": "kolby"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output.text }}"
+            },
+            {
+              "name": "format",
+              "value": "mp3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        -464
+      ],
+      "id": "6339173b-e281-4adc-b5cd-b25f2f39a988",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52cec819-44aa-4369-8a3a-d4340275a56b",
+              "name": "status",
+              "value": "={{ JSON.parse($json['data']).status }}",
+              "type": "string"
+            },
+            {
+              "id": "14fcaea4-4a25-45c4-a155-4b0627298c24",
+              "name": "file",
+              "value": "={{ JSON.parse($json['data']).file }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        -464
+      ],
+      "id": "08f7952b-b430-4ffe-9a54-0f6d3a0ceb5a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ JSON.parse($json['data']).file }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        -464
+      ],
+      "id": "69680a25-fe4a-44fc-ad41-4b4387e3d566",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        -464
+      ],
+      "id": "eeb0a406-930b-4899-9921-40a009cd41f2",
+      "name": "Send an audio file",
+      "webhookId": "fd624e80-d639-4d39-bee7-49604a431fab",
+      "credentials": {
+        "telegramApi": {
+          "id": "aKbJQLyDp6BHhF4P",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "30427803-debd-4841-b1fb-b15cc5bd2028",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -832,
+        -176
+      ],
+      "id": "06763de1-23de-46cf-90c2-c4f228b1a57b",
+      "name": "If2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "database": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calendar agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "research agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "set text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "set text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set text1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "set text2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set text2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarization Chain": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an audio file": {
+      "main": [
+        []
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9d4d578d-2af1-4d3f-80c1-1baca43b6839",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f03c71f1cdffabb398cfbe97f1a6fe23edc86a4fc5f5a315f739426152f6b0f"
+  },
+  "id": "oVTUBElEgVzw3SVl",
+  "tags": []
+}

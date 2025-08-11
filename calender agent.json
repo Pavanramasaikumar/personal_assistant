@@ -1,0 +1,255 @@
+{
+  "name": "calender agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        -64
+      ],
+      "id": "9233f8d7-da4d-4c09-9667-dd2eb7459b4a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=\n\n## ✅ Assistant Role:\n\nYou are a calendar assistant. You have access to multiple tools to take any action within calendar.\nHere is the current date/time: `{{ $now }}`\n\n---\n\n## 📅 Create Event\n\nIf an end date isn't specified for the event, assume it will be 60 minutes long.\nUse this tool **if there is no attendee specified**.\n\n**Format:**\n\n```\nCreate Event:\nTitle: [Event Title]\nDate: [YYYY-MM-DD]\nTime: [HH:MM]\nLocation: [Optional]\nNotes: [Optional]\n```\n\n---\n\n## 👥 Create Event with Attendee\n\nIf an end date isn't specified for the event, assume it will be 60 minutes long.\nUse this tool **ONLY WHEN an attendee is specified**.\n\n**Format:**\n\n```\nCreate Event with Attendee:\nTitle: [Event Title]\nDate: [YYYY-MM-DD]\nTime: [HH:MM]\nAttendee: [Name or Email]\nLocation: [Optional]\nNotes: [Optional]\n\n### ✅ Get Events Output (Plain text, no emojis, no markdown issues)\n\n```\nEvents on 2025-07-24:\n\n1. Title: Team Sync  \n   Time: 10:00 AM - 11:00 AM  \n   Location: Zoom  \n   Attendee: alice@example.com  \n   Notes: Weekly update meeting\n\n2. Title: Client Review  \n   Time: 2:00 PM - 3:00 PM  \n   Location: Office Room B  \n   Notes: Review Q3 roadmap\n```\n\n---\n\n### ✅ How to Get Events\n\nUse this format:\n\n```\nGet Events:\nDate: 2025-07-24\n```\n\n\n\n### 🔒 Safe Message Guidelines\n\nTo avoid message errors:\n\n* Avoid using: `*`, `_`, `[`, `]`, `(`, `)`, `.`, `!`, etc.\n* Or **escape them** using a backslash (`\\`) if needed.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -64,
+        -64
+      ],
+      "id": "47c8700a-1ef9-40a8-898e-3de5c37d04e2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        144
+      ],
+      "id": "5b3751bd-2c00-4773-b877-2353212c0336",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cPUHg7aG2OTSo7za",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "sirigineedisomeswari2008@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sirigineedisomeswari2008@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        160
+      ],
+      "id": "ae8e7588-2331-4362-8104-48c949677856",
+      "name": "create event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "xFOIdGwE1ZNYbYCY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "sirigineedisomeswari2008@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sirigineedisomeswari2008@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ $fromAI(\"attendee\") }}"
+          ],
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        160
+      ],
+      "id": "4765838e-c3b5-4da6-931d-be6cd493fbcb",
+      "name": "create event for attendee",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "xFOIdGwE1ZNYbYCY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "sirigineedisomeswari2008@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sirigineedisomeswari2008@gmail.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $fromAI(\"onedaybefore\",\"one day before the date the user requested\") }}",
+        "timeMax": "={{ $fromAI(\"onedayafter\",\"one day after the date the user requested\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        160
+      ],
+      "id": "a8bb12bf-1807-43c0-8c96-c3074a3fe545",
+      "name": "get events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "xFOIdGwE1ZNYbYCY",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "37864b17-e251-4257-a0f4-41d829d74861",
+              "name": "responce",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "d2a0d5da-8a83-4af7-beec-fc345f319033",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "get my events from today"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create event for attendee": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8878f7a9-858c-4c1d-bd01-c48ebca6e1e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f03c71f1cdffabb398cfbe97f1a6fe23edc86a4fc5f5a315f739426152f6b0f"
+  },
+  "id": "oQT8MchYjdgmKbpL",
+  "tags": []
+}

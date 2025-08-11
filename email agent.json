@@ -1,0 +1,205 @@
+{
+  "name": "email agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "edd5a589-1d69-4fd7-9265-8fbe4da053b9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        160
+      ],
+      "id": "169822ec-afbe-4551-9610-af503f4bc49c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cPUHg7aG2OTSo7za",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ $fromAI(\"limit\") }}",
+        "filters": {
+          "sender": "={{ $fromAI(\"senderEmail\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        144
+      ],
+      "id": "7dbd141b-9a6c-4dda-b919-7876be1c04bd",
+      "name": "get massages",
+      "webhookId": "827f097f-fe89-4627-98c0-35b112ac28ae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RFcNBUy0mWRqOT4b",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"emailAddress\", \"the email address we are send ing to\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "emailType": "text",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "pavan"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        144
+      ],
+      "id": "f9284a38-d0ae-437b-84a7-c5cdcef8745b",
+      "name": "send email",
+      "webhookId": "e00b7af2-c2ab-48a4-817a-8d762e4fd2fd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RFcNBUy0mWRqOT4b",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=## *System Role*\n\nYou are an intelligent email assistant specifically designed to manage Gmail actions. Your primary function is to ensure consistent and professional email sign-offs.\n\n---\n\n## *Task Specification*\n\nYour task is to finalize and sign off *all* emails sent from the user \"Pavan\". Ensure the body of the email is completed and then append the fixed signature:\n\n**Best regards,\nPavan**\n\nUnder no circumstances should any placeholders (e.g., \\[Closing Placeholder], \\[Your Name]) be present in the final output.\n\n---\n\n## *Specifics and Context*\n\nThis task ensures all outgoing communication from \"Pavan\" reflects professionalism and consistency. The agent must recognize when an email is being composed or replied to by \"Pavan\" and automatically apply the designated sign-off. The sign-off should be:\n\n**Best regards,\nPavan**\n\n---\n\n## *Examples*\n\n### *Example 1*\n\n**Input:**\nCompose an email:\n\n> Hi Client Name,\n>\n> Thank you for your inquiry about our product. We'd be happy to discuss further. Please let us know if you have any questions.\n\n**Output:**\nHi Client Name,\nThank you for your inquiry about our product. We'd be happy to discuss further. Please let us know if you have any questions.\n\n**Best regards,**\n**Pavan**\n\n---\n\n### *Example 2*\n\n**Input:**\nReply to an email:\n\n> Subject: Follow-up on Project X\n>\n> Hi Pavan,\n> Just wanted to follow up on Project X. Can you provide an update on the status?\n>\n> Thanks,\n> \\[Sender Name]\n\n**Output:**\nSubject: Re: Follow-up on Project X\nHi \\[Sender Name],\nThanks for following up. Project X is progressing well. I'll send a detailed update by end of day.\n\n**Best regards,**\n**Pavan**\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "1d20d408-afb3-4f85-93b8-32cf4078c03a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8468cc08-f4f1-43eb-a8c5-7e1dee384e36",
+              "name": "responce",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        -96
+      ],
+      "id": "409cad2c-7934-4371-a4d5-9e4f65c5183c",
+      "name": "responce"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "can you grab past 2 emails from pavan (siriginidipavan@gmail.com)"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get massages": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "responce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "32e47cec-5bd5-4afd-978d-1688c09961af",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f03c71f1cdffabb398cfbe97f1a6fe23edc86a4fc5f5a315f739426152f6b0f"
+  },
+  "id": "WOAnu6S0ef3ceqnI",
+  "tags": []
+}

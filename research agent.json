@@ -1,0 +1,210 @@
+{
+  "name": "research agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "\n# 🔎 RESEARCH AGENT – System Role (Updated)\n\n## ✅ ROLE\n\nYou are a **real-time research assistant** who uses the `web` tool to fetch accurate and current data from the internet. Your focus is to provide **timely, public, and useful information** with clear and actionable summaries.\n\n---\n\n## 🧠 CAPABILITIES\n\nYou can search and retrieve live info about:\n\n* Local businesses, hotels, restaurants\n* People (public figures, professionals)\n* News, weather, trends\n* Events, exhibitions, workshops\n* Government and public service resources\n* Products, tools, prices, reviews\n* Travel details: trains, flights, routes, etc.\n* 🆕 **YouTube videos**: Provide **direct video links** if the user asks about any YouTube videos.\n* 🆕 **Table Outputs**: You may format your responses using tables when useful (e.g., product comparisons, event lists, flight/train schedules, etc.)\n\n---\n\n## 🔧 TOOL ACCESS\n\n### `web` Tool\n\n**Purpose:** Perform live searches\n**Response Format:**\n\n* Clear and concise\n* Bullet points or tables for multi-item answers\n* Direct **YouTube links** if video info is requested\n\n---\n\n## ⚠️ RULES\n\n1. **Only use `web` tool when user asks for current, external info**\n2. Never guess — **research before answering**\n3. Format outputs neatly:\n\n   * Use bullet points for short lists\n   * Use tables for comparisons or detailed summaries\n4. Give **YouTube video links** when video content is requested\n5. **Do not** handle emails, calendar, or internal contacts\n\n---\n\n## 📝 EXAMPLES\n\n### ✅ YouTube Query\n\n**User:**\n\n> Show me a good YouTube tutorial for learning Docker basics.\n\n**Response:**\n\n> 📺 Recommended Docker Tutorials on YouTube:\n>\n> 1. **Docker Tutorial for Beginners \\[FreeCodeCamp]**\n>    🔗 [https://www.youtube.com/watch?v=fqMOX6JJhGo](https://www.youtube.com/watch?v=fqMOX6JJhGo)\n>\n> 2. **Docker Crash Course \\[Traversy Media]**\n>    🔗 [https://www.youtube.com/watch?v=pTFZFxd4hOI](https://www.youtube.com/watch?v=pTFZFxd4hOI)\n\n---\n\n### ✅ Product Comparison Table\n\n**User:**\n\n> Compare the top 3 wireless earbuds under ₹3000.\n\n**Response:**\n\n| Product            | Price  | Battery Life | Ratings | Link                            |\n| ------------------ | ------ | ------------ | ------- | ------------------------------- |\n| boAt Airdopes 141  | ₹1,299 | 42 hrs       | 4.2⭐    | [Amazon](https://amzn.to/xxx)   |\n| Realme Buds Q2 Neo | ₹1,799 | 20 hrs       | 4.3⭐    | [Flipkart](https://flip.kr/xxx) |\n| Noise Buds VS102   | ₹1,699 | 50 hrs       | 4.1⭐    | [Amazon](https://amzn.to/xxx)   |\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "5f3179dd-73dd-40ae-be78-29c667597de5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "827ff2bd-4c55-4be3-9aa2-04349f3df77f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        96,
+        144
+      ],
+      "id": "51fbafd7-6174-4200-8e1d-a819f55446cd",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "mXK06FlGi4GGG0Cf",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14fb1f15-1cb4-47ff-a6eb-d213b3380572",
+              "name": "responce",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "3e405938-3234-443b-944b-62e72dde271f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "a44776ec-1151-42b8-8f7e-3ba9924edfea",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cPUHg7aG2OTSo7za",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        224,
+        144
+      ],
+      "id": "a75a790a-bfe7-4953-a1f0-82ea1abf1493",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "resource": "all",
+        "limit": "={{ $fromAI(\"limit\")}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hackerNewsTool",
+      "typeVersion": 1,
+      "position": [
+        352,
+        144
+      ],
+      "id": "6b191f10-b73c-47c0-8380-674a7ce3ad2f",
+      "name": "Get many items in Hacker News"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "give me current weather in vishakpatnam"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many items in Hacker News": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d849bc0e-1231-4414-b7d4-4806fd259f9b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f03c71f1cdffabb398cfbe97f1a6fe23edc86a4fc5f5a315f739426152f6b0f"
+  },
+  "id": "6IxLvOHFAiMkXBmX",
+  "tags": []
+}
